@@ -1,0 +1,23 @@
+# Dépendances
+node_modules/
+
+# Build
+dist/
+
+# Variables d'environnement
+.env
+.env.*
+!.env.example
+
+# Tests
+coverage/
+
+# Logs
+*.log
+pnpm-debug.log*
+
+# Réglages Claude Code locaux
+.claude/settings.local.json
+
+# macOS
+.DS_Store
