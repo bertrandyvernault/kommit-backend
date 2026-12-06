@@ -4,6 +4,9 @@ node_modules/
 # Build
 dist/
 
+# Client Prisma généré (pnpm db:generate)
+src/repositories/generated/
+
 # Variables d'environnement
 .env
 .env.*
@@ -21,3 +24,4 @@ pnpm-debug.log*
 
 # macOS
 .DS_Store
+.neon
