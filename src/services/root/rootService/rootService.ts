@@ -4,7 +4,7 @@ export type ServiceIdentity = {
 }
 
 export type Endpoint = {
-  method: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE'
+  method: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE' | 'ALL'
   path: string
   description: string
 }
@@ -28,6 +28,16 @@ const endpoints: Endpoint[] = [
     method: 'GET',
     path: '/db-health',
     description: 'État de la base de données : status et latence en ms. 503 si la base est injoignable.',
+  },
+  {
+    method: 'GET',
+    path: '/me',
+    description: "L'utilisateur de la session courante. Répond 401 sans session.",
+  },
+  {
+    method: 'ALL',
+    path: '/api/auth/*',
+    description: 'Authentification, fournie par Better Auth : /sign-up/email, /sign-in/email, /sign-out et /get-session.',
   },
 ]
 

@@ -1,0 +1,16 @@
+gm{
+  "hooks": {
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/lint.sh",
+            "timeout": 120,
+            "statusMessage": "Lint..."
+          }
+        ]
+      }
+    ]
+  }
+}
