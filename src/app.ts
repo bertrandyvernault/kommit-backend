@@ -2,7 +2,7 @@ import cors from 'cors'
 import express from 'express'
 
 import { allowedOrigins } from '@/config/cors.js'
-import { errorHandler } from '@/middlewares/errorHandler.js'
+import { errorHandler } from '@/middlewares/errorHandler/errorHandler.js'
 import { notFound } from '@/middlewares/notFound.js'
 import { routes } from '@/routes/index.js'
 
