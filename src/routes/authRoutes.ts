@@ -7,4 +7,6 @@ import { signUpSchema } from '@/services/auth/signUpValidation/signUpValidation.
 export const authRoutes = Router()
 
 authRoutes.post('/sign-up/email', validateBody(signUpSchema), handleAuth)
-authRoutes.all('/*splat', handleAuth)
+authRoutes.post('/sign-in/email', handleAuth)
+authRoutes.post('/sign-out', handleAuth)
+authRoutes.get('/get-session', handleAuth)

@@ -5,9 +5,9 @@ import { fromNodeHeaders } from 'better-auth/node'
 
 import { allowedOrigins } from '@/config/cors.js'
 import { env } from '@/config/env.js'
-import type { ReadSession } from '@/middlewares/requireSession/requireSession.js'
 import { Prisma } from '@/repositories/generated/prisma/client.js'
 import { prisma } from '@/repositories/prismaClient.js'
+import type { ReadSession } from '@/services/auth/authService/authService.js'
 import { PASSWORD_MAX_LENGTH, PASSWORD_MIN_LENGTH } from '@/services/auth/signUpValidation/signUpValidation.js'
 
 // Vérifié dans better-auth 1.7.29 (dist/api/routes/sign-up.mjs) : quand 2 signups sur le même

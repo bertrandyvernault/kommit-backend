@@ -1,6 +1,7 @@
 import type { NextFunction, Request, Response } from 'express'
 import type { ZodType } from 'zod'
 
+import { invalidInputApiError } from '@/services/errors/apiErrors.js'
 import type { ApiError } from '@/types/apiContract.js'
 
 export const validateBody =
@@ -10,7 +11,7 @@ export const validateBody =
     if (!parsedBody.success) {
       const validationError: ApiError = {
         code: 'VALIDATION_ERROR',
-        message: parsedBody.error.issues[0]?.message ?? 'La saisie est invalide',
+        message: parsedBody.error.issues[0]?.message ?? invalidInputApiError.message,
       }
       res.status(400).json(validationError)
       return

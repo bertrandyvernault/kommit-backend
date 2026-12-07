@@ -3,7 +3,7 @@ import { fromNodeHeaders } from 'better-auth/node'
 
 import { env } from '@/config/env.js'
 import { auth } from '@/repositories/betterAuth.js'
-import { runAuthRequest } from '@/services/auth/authService.js'
+import { runAuthRequest } from '@/services/auth/authService/authService.js'
 
 const toWebRequest = (req: Request, res: Response): globalThis.Request => {
   const headers = fromNodeHeaders(req.headers)

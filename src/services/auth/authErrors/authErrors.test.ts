@@ -14,9 +14,14 @@ const invalidCredentialsResponse = {
   body: { code: 'INVALID_EMAIL_OR_PASSWORD', message: 'Invalid email or password' },
 }
 const crashResponse = { status: 500, body: null }
-const unknownCodeResponse = {
+const invalidEmailResponse = {
   status: 400,
-  body: { code: 'SOME_UNKNOWN_BETTER_AUTH_CODE', message: 'Some raw english message' },
+  body: { code: 'INVALID_EMAIL', message: 'Invalid email' },
+}
+// Forme relevée dans better-auth 1.7.29 (dist/api/rate-limiter/index.mjs) : corps sans code.
+const tooManyRequestsResponse = {
+  status: 429,
+  body: { message: 'Too many requests. Please try again later.' },
 }
 
 describe('toAuthApiError', () => {
@@ -68,18 +73,11 @@ describe('toAuthApiError', () => {
       })
     })
 
-    it('ré-emballe un code Better Auth non reconnu en INTERNAL_ERROR, statut 500', () => {
-      const internalError = toAuthApiError(unknownCodeResponse)
-
-      expect(internalError.status).toBe(500)
-      expect(internalError.error.code).toBe('INTERNAL_ERROR')
-    })
-
     it('ne laisse passer ni le code ni le message bruts de Better Auth', () => {
-      const internalError = toAuthApiError(unknownCodeResponse)
+      const internalError = toAuthApiError(tooManyRequestsResponse)
 
       expect(internalError.error).toEqual({ code: 'INTERNAL_ERROR', message: expect.stringMatching(/\S/) })
-      expect(internalError.error.message).not.toBe(unknownCodeResponse.body.message)
+      expect(internalError.error.message).not.toBe(tooManyRequestsResponse.body.message)
     })
 
     it('donne à la panne un message distinct de celui des erreurs métier', () => {
@@ -87,6 +85,25 @@ describe('toAuthApiError', () => {
       const emailAlreadyExistsError = toAuthApiError(emailAlreadyUsedResponse)
 
       expect(internalError.error.message).not.toBe(emailAlreadyExistsError.error.message)
+    })
+  })
+
+  describe('refus Better Auth sans traduction dédiée : le statut 4xx est conservé', () => {
+    it('ré-emballe un 400 non traduit en VALIDATION_ERROR, statut 400', () => {
+      const validationError = toAuthApiError(invalidEmailResponse)
+
+      expect(validationError).toEqual({
+        status: 400,
+        error: { code: 'VALIDATION_ERROR', message: expect.stringMatching(/\S/) },
+      })
+      expect(validationError.error.message).not.toBe(invalidEmailResponse.body.message)
+    })
+
+    it('ré-emballe le 429 de la limite de requêtes en INTERNAL_ERROR, statut 429', () => {
+      const tooManyRequestsError = toAuthApiError(tooManyRequestsResponse)
+
+      expect(tooManyRequestsError.status).toBe(429)
+      expect(tooManyRequestsError.error.code).toBe('INTERNAL_ERROR')
     })
   })
 })

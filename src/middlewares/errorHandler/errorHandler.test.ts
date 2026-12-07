@@ -67,4 +67,19 @@ describe('errorHandler', () => {
       expect(response.body).toEqual({ code: 'INTERNAL_ERROR', message: expect.stringMatching(/\S/) })
     })
   })
+
+  describe('corps JSON mal formé : VALIDATION_ERROR, pas une panne', () => {
+    it('répond 400 VALIDATION_ERROR quand express.json() ne peut pas lire le corps', () => {
+      const jsonParseError = Object.assign(new SyntaxError('Unexpected token } in JSON'), {
+        type: 'entity.parse.failed',
+        status: 400,
+      })
+      const response = createFakeResponse()
+
+      errorHandler(jsonParseError, fakeRequest, response as unknown as Response, () => {})
+
+      expect(response.statusCode).toBe(400)
+      expect(response.body).toEqual({ code: 'VALIDATION_ERROR', message: expect.stringMatching(/\S/) })
+    })
+  })
 })
