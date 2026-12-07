@@ -1,6 +1,8 @@
 import type { NextFunction, Request, Response } from 'express'
 
+import { internalApiError } from '@/services/errors/apiErrors.js'
+
 export const errorHandler = (error: unknown, _req: Request, res: Response, _next: NextFunction) => {
   console.error(error)
-  res.status(500).json({ error: 'Erreur interne du serveur' })
+  res.status(500).json(internalApiError)
 }

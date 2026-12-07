@@ -7,7 +7,17 @@ import type { SessionUser } from '@/types/apiContract.js'
 // Port : la lecture de la session à partir des en-têtes de la requête (Better Auth en vrai).
 export type ReadSession = (headers: IncomingHttpHeaders) => Promise<{ user: SessionUser } | null>
 
-// Stub test-first : ne fait rien, à remplacer par la protection de route du ticket KOM-06.
 export const requireSession =
-  (_readSession: ReadSession) =>
-  async (_req: Request, _res: Response, _next: NextFunction): Promise<void> => {}
+  (readSession: ReadSession) =>
+  async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+    const session = await readSession(req.headers)
+    // Le contrat n'a pas de code pour « non authentifié » : 401 sans ApiError.
+    if (!session) {
+      res.status(401).json(null)
+      return
+    }
+    const { id, name, email } = session.user
+    const sessionUser: SessionUser = { id, name, email }
+    res.locals.sessionUser = sessionUser
+    next()
+  }

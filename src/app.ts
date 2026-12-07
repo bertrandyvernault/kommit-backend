@@ -8,7 +8,7 @@ import { routes } from '@/routes/index.js'
 
 export const app = express()
 
-app.use(cors({ origin: allowedOrigins }))
+app.use(cors({ origin: allowedOrigins, credentials: true }))
 app.use(express.json())
 app.use(routes)
 app.use(notFound)

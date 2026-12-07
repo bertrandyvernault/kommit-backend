@@ -1,3 +1,4 @@
+import { internalApiError } from '@/services/errors/apiErrors.js'
 import type { ApiError } from '@/types/apiContract.js'
 
 // Réponse d'erreur telle que Better Auth l'écrit : statut HTTP + corps JSON parsé
@@ -12,8 +13,24 @@ export type MappedApiError = {
   error: ApiError
 }
 
-// Stub test-first : à remplacer par le ré-emballage des erreurs du ticket KOM-06.
-export const toAuthApiError = (_response: BetterAuthErrorResponse): MappedApiError => ({
-  status: 0,
-  error: { code: 'INTERNAL_ERROR', message: '' },
-})
+const authErrorsByBetterAuthCode = new Map<string, ApiError>([
+  [
+    'USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL',
+    { code: 'EMAIL_ALREADY_EXISTS', message: 'Un compte avec cet email existe déjà' },
+  ],
+  ['INVALID_EMAIL_OR_PASSWORD', { code: 'INVALID_CREDENTIALS', message: 'Email ou mot de passe incorrect' }],
+])
+
+const readBetterAuthCode = (body: unknown): string | undefined =>
+  typeof body === 'object' && body !== null && 'code' in body && typeof body.code === 'string'
+    ? body.code
+    : undefined
+
+export const toAuthApiError = ({ status, body }: BetterAuthErrorResponse): MappedApiError => {
+  const betterAuthCode = readBetterAuthCode(body)
+  const authError = betterAuthCode === undefined ? undefined : authErrorsByBetterAuthCode.get(betterAuthCode)
+
+  // Le statut d'origine est conservé : une erreur métier reste un 4xx, elle ne devient jamais un 500 (RM9).
+  if (authError && status < 500) return { status, error: authError }
+  return { status: 500, error: internalApiError }
+}
