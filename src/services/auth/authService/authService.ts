@@ -39,7 +39,11 @@ export const runAuthRequest = async (authHandler: AuthHandler, request: Request)
   const response = await authHandler(request)
 
   if (response.status >= 400) {
-    const { status, error } = toAuthApiError({ status: response.status, body: await readJsonBody(response) })
+    const { status, error } = toAuthApiError({
+      path: new URL(request.url).pathname,
+      status: response.status,
+      body: await readJsonBody(response),
+    })
     return Response.json(error, { status })
   }
 
