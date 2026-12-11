@@ -34,12 +34,20 @@ const prismaForBetterAuth = prisma.$extends({
   },
 })
 
+const isHttps = env.betterAuthUrl.startsWith('https://')
+
 export const auth = betterAuth({
   database: prismaAdapter(prismaForBetterAuth, { provider: 'postgresql' }),
   secret: env.betterAuthSecret,
   baseURL: env.betterAuthUrl,
   basePath: '/api/auth',
   trustedOrigins: allowedOrigins,
+  // Vérifié dans better-auth 1.7.29 (dist/cookies/index.mjs) : le cookie sort en SameSite=Lax par
+  // défaut, que le navigateur n'envoie pas d'un front vercel.app vers le back onrender.com. Secure
+  // suit déjà le protocole de baseURL ; en local (http), un SameSite=None sans Secure serait refusé.
+  advanced: {
+    defaultCookieAttributes: { sameSite: isHttps ? 'none' : 'lax' },
+  },
   emailAndPassword: {
     enabled: true,
     autoSignIn: true,

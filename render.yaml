@@ -1,0 +1,24 @@
+services:
+  - type: web
+    name: kommit-backend-bertrand-dev
+    runtime: node
+    plan: free
+    branch: dev
+    autoDeploy: true
+    buildCommand: pnpm install --frozen-lockfile && pnpm build
+    startCommand: pnpm start
+    healthCheckPath: /health
+    # PORT est fourni par Render : le fixer ici ferait tomber le health check.
+    envVars:
+      - key: DATABASE_URL
+        sync: false
+      - key: DATABASE_URL_UNPOOLED
+        sync: false
+      - key: NEON_BRANCH
+        value: dev
+      - key: BETTER_AUTH_SECRET
+        sync: false
+      - key: BETTER_AUTH_URL
+        value: https://kommit-backend-bertrand-dev.onrender.com
+      - key: CORS_ALLOWED_ORIGINS
+        value: http://localhost:5173,https://kommit-frontend-bertrand-dev.vercel.app
