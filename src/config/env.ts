@@ -19,6 +19,7 @@ export const env = {
   databaseUrl: requireEnv('DATABASE_URL'),
   betterAuthSecret: requireEnv('BETTER_AUTH_SECRET'),
   betterAuthUrl: requireEnv('BETTER_AUTH_URL'),
+  corsAllowedOrigins: process.env.CORS_ALLOWED_ORIGINS,
   serviceName: packageJson.name,
   serviceVersion: packageJson.version,
 }
